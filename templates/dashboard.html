@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Face Attendance Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#f5f7fb;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.navbar{
+    background:linear-gradient(90deg,#0d6efd,#0a58ca);
+}
+
+.dashboard-title{
+    font-size:28px;
+    font-weight:bold;
+    color:white;
+}
+
+.analytics-card{
+    border:none;
+    border-radius:18px;
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+    transition:.3s;
+}
+
+.analytics-card:hover{
+    transform:translateY(-6px);
+}
+
+.feature-card{
+    border:none;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.12);
+    transition:.3s;
+}
+
+.feature-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 12px 30px rgba(0,0,0,.20);
+}
+
+.icon-circle{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    color:white;
+    margin:auto;
+}
+
+.footer{
+    background:#212529;
+    color:white;
+    padding:18px;
+    margin-top:60px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+
+<div class="container">
+
+<span class="dashboard-title">
+🤖 AI Face Attendance System
+</span>
+
+<div class="text-white">
+
+Welcome Admin
+
+<a href="/logout" class="btn btn-light ms-3">
+<i class="bi bi-box-arrow-right"></i>
+Logout
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+
+<div class="container mt-4">
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+
+<div class="alert alert-success alert-dismissible fade show">
+
+{{message}}
+
+<button class="btn-close" data-bs-dismiss="alert"></button>
+
+</div>
+
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+
+<div class="row g-4">
+
+<div class="col-md-3">
+
+<div class="card analytics-card text-center">
+
+<div class="card-body">
+
+<h5>Total Students</h5>
+
+<h1 class="text-primary">
+{{total_students}}
+</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card analytics-card text-center">
+
+<div class="card-body">
+
+<h5>Today's Attendance</h5>
+
+<h1 class="text-success">
+{{attendance_today}}
+</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card analytics-card text-center">
+
+<div class="card-body">
+
+<h5>Date</h5>
+
+<h4 id="currentDate"></h4>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="card analytics-card text-center">
+
+<div class="card-body">
+
+<h5>Time</h5>
+
+<h4 id="clock"></h4>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<hr class="my-5">
+
+
+<div class="row g-4">
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-primary">
+
+<i class="bi bi-person-plus-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Register Student</h3>
+
+<p>Add new students into the system.</p>
+
+<a href="/register" class="btn btn-primary w-100">
+
+Open
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-success">
+
+<i class="bi bi-camera-video-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Start Attendance</h3>
+
+<p>Recognize faces and mark attendance.</p>
+
+<a href="/attendance/start" class="btn btn-success w-100">
+
+Start
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-warning">
+
+<i class="bi bi-cpu-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Train AI</h3>
+
+<p>Create embeddings for captured faces.</p>
+
+<a href="/train" class="btn btn-warning w-100">
+
+Train Model
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-info">
+
+<i class="bi bi-clock-history"></i>
+
+</div>
+
+<h3 class="mt-3">Attendance History</h3>
+
+<p>View attendance records.</p>
+
+<a href="/attendance/history" class="btn btn-info text-white w-100">
+
+View
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-secondary">
+
+<i class="bi bi-file-earmark-excel-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Export Excel</h3>
+
+<p>Download attendance in Excel.</p>
+
+<a href="/export/excel" class="btn btn-secondary w-100">
+
+Download
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-4">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-danger">
+
+<i class="bi bi-file-earmark-pdf-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Export PDF</h3>
+
+<p>Generate attendance PDF report.</p>
+
+<a href="/export/pdf" class="btn btn-danger w-100">
+
+Generate
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-6">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-dark">
+
+<i class="bi bi-cloud-arrow-up-fill"></i>
+
+</div>
+
+<h3 class="mt-3">Upload to AWS S3</h3>
+
+<p>Backup attendance report securely on AWS Cloud.</p>
+
+<a href="/aws/upload" class="btn btn-dark w-100">
+
+Upload
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-md-6">
+
+<div class="card feature-card">
+
+<div class="card-body text-center">
+
+<div class="icon-circle bg-primary">
+
+<i class="bi bi-bar-chart-fill"></i>
+
+</div>
+
+<h3 class="mt-3">System Status</h3>
+
+<p class="text-success fs-5">
+
+🟢 AI Model Ready
+
+</p>
+
+<p>
+
+Students Registered :
+<strong>{{total_students}}</strong>
+
+</p>
+
+<p>
+
+Attendance Today :
+<strong>{{attendance_today}}</strong>
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<footer class="footer text-center">
+
+<h5>AI Face Attendance System</h5>
+
+<p>
+Developed by Prajjwal Gupta
+</p>
+
+<p>
+B.Tech Computer Science Engineering
+</p>
+
+<p>
+© 2026 All Rights Reserved
+</p>
+
+</footer>
+
+
+<script>
+
+function updateClock(){
+
+const now=new Date();
+
+document.getElementById("clock").innerHTML=
+now.toLocaleTimeString();
+
+document.getElementById("currentDate").innerHTML=
+now.toDateString();
+
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
